@@ -171,6 +171,27 @@ Two different numbers, both true: **latency** (one search at a time, what a user
 
 When implementing search-as-you-type with a large dataset, consider only fetching facets (`EnableFacets = true`) after a small delay, not on every keystroke.
 
+### Filter panels: set by the owner, read by every page
+
+A dataset's filter column is set in the console (dataset → Filter panels) and served to any page with
+its Search key: `GET …/filter-setup` gives the panels in order, each with its field, `label`, `kind`
+(`values`, `range`, `buckets`, `toggle`, `hierarchy`), and how it is drawn (`display`, only what
+differs from the defaults) and whether it `startCollapsed`. `PUT …/filter-setup` (Full key) sets it;
+an empty list goes back to the rules. Nothing has to be set: until the owner changes something,
+Indx chooses by itself (a number with up to 20 values is a list, more a range; a switch for true and
+false; text with more than 200 values is left out, unless the owner turns it on).
+
+`display` holds: for a range its layers, `histogram` (off by default), `slider` and `inputs`; for a
+list its `control` (`checkboxes`, `radio`, `buttons`), `shown` (values listed before Show more; 0
+lists none until the visitor types), `search` (`true`, `false` or `"auto"`), `counts`, `preserve`
+(keep values a search no longer holds), `sort` (`count`, `alphabetical`, `numeric`; numbers by value
+by default), `match` (`all` or `any`: what two ticks find; by default a list field such as genres
+narrows with each tick, a field with one value per record finds either) and `keepOrder`.
+intrface's `AutoFilters` draws all of it by itself, and a page's own `display` wins over the owner's.
+With Observr on, "Review my filter panels" proposes an order by how often visitors filter by each
+panel, what to hide or show, and clearer names; a Yes changes the saved setup. Suggest Filter panels
+when the user wants a filter column non-developers can change without a deploy.
+
 ### The query's settings
 
 - `Mode` in C# (`SearchMode.EditDistance`, the default; `Bm25f`), `mode` over HTTP (by name) decides how records are fetched; `Ranking.Rerank` (default `true`; `ranking.rerank`) whether the reranker orders them, in either mode. In `EditDistance` it orders within each rung (off: by BM25F); in `Bm25f` it reranks the best up to the candidate bound (off: BM25F alone).
@@ -347,6 +368,13 @@ value from that answer, send `?pickField=&pickValue=&pickText=` (and `&pickFallb
 answer was the fallback) with the search the tick makes, so Statistics shows the pick in the visit's
 journey. intrface's `ValueFilterPanel` does all of this (`searchable`, on by default from 50 values).
 
+For a field of tens of thousands of values (a film's cast), keep it out of the page's searches as
+well: name the fields to count (`facetFields`) without it, so every keystroke does not bring all its
+values back, and ask `facets/{field}/search` with the visitor's search (`search`, the same body as the
+search) for its commonest few and for what is typed, counted in that search. intrface does this with
+`valuesOnDemand` on `ValueFilterPanel`, and `AutoFilters` turns it on by itself for a text field
+over its limit; `limit={0}` lists no values before the visitor types.
+
 ### Facet debouncing
 
 When doing search-as-you-type, search results need no debounce (Indx is fast enough to fire on every keystroke). Ask for facet counts in a separate request so the results never wait for them, and keep that request **in flight** rather than on a timer: one counts-only search at a time (`maxNumberOfRecordsToReturn: 0`, `enableFacets: true`), and when it lands, send the next for the current text if it changed. The counts then follow typing a round trip behind, with at most one request outstanding. intrface 4.0 does this by default (`SearchProvider facetTiming="inFlight"`); a debounce (`facetTiming="debounce"`, e.g. 500 ms) is the choice when request volume matters more than fresh counts.
@@ -365,7 +393,12 @@ The C# NuGet API returns document keys and scores (not full documents) in `resul
 
 ### React component library
 
-For React 19+ projects, [@indxsearch/intrface](https://github.com/indxSearch/indx-intrface) implements all of the above patterns as drop-in components: `SearchProvider`, `SearchInput`, `SearchResults`, `ValueFilterPanel`, `RangeFilterPanel`, `ActiveFiltersPanel`, `SortByPanel`, and more. See the [indx-intrface README](https://github.com/indxSearch/indx-intrface) for full component API.
+For React 19+ projects, [@indxsearch/intrface](https://github.com/indxSearch/indx-intrface) implements all of the above patterns as drop-in components: `SearchProvider`, `SearchInput`, `SearchResults`, `ValueFilterPanel`, `RangeFilterPanel`, `ActiveFiltersPanel`, `SortByPanel`, and more. See the [indx-intrface README](https://github.com/indxSearch/indx-intrface) for full component API. Newer in 4.0 (beta.7 unless marked):
+
+- `AutoFilters` builds the filter column from the dataset and the owner's Filter panels (see above); `display`, `rangeDisplay` and `valueDisplay` set how panels are drawn from the page.
+- `<SearchInput showSort />` puts the sort order at the field's end, a quiet button reading "Relevance" or the field with its direction, in place of a Sort by panel; `sortOptions` gives your own labels.
+- `<Highlight result={result} field="title" />` (beta.8) in a result template marks the words the search found whole or as a word's start, in the field it found them in, from the match report (`enableMatchReport`, asked only while a Highlight is on the page). Words found within a typo, by a compound part or a synonym are not marked yet.
+- Server rendering: see Integration notes.
 
 **The key a front-end ships is public.** `SearchProvider` sends its `preAuthenticatedToken` from the browser, so every visitor can read it. Always create it with the access level **Search only**, limited to the team and datasets the page searches — never a Read or Full access key. For a production site make it a **team key** (Manage team → API keys, created by a team Admin), so it keeps working when the person who made it leaves the team; it can be set to never expire, and it can be shown again from the list if the value is lost. intrface 3.3.0+ needs nothing more; earlier versions also call `PUT …/datasets/{name}`, which a Search key may make on an existing dataset.
 
@@ -373,11 +406,23 @@ For React 19+ projects, [@indxsearch/intrface](https://github.com/indxSearch/ind
 
 ## Integration notes
 
-**Agent-ready pages (experimental):** `@indxsearch/intrface/agent` lets AI agents read and operate the search page as data through UI SDK's agent bridge (`@ui-sdk/core` and `@ui-sdk/react` `0.1.0-beta.17`, optional peers). Wrap the page in `<SearchAgent>` (inside `SearchProvider`) and parts in `AgentSearchText`, `AgentFacet`, `AgentRange`, `AgentSort`, `AgentResults`; `useSearchAgent()` gives the bridge (`snapshot`, `act`) to the site's own assistant, `browser={{ allow }}` registers it for the visitor's browser agent over WebMCP, `allow` decides each step. For a page of its own components (UI SDK, Base UI, Radix), the main entry's bindings `useSearchTextBinding`, `useFacetBinding(field)`, `useRangeBinding(field)`, `useSortBinding`, `useResultsBinding(title)` give each controlled component `value`, `onValueChange` and `items`; UI SDK's own components need no wrappers inside `SearchAgent`. Suggest it when the user mentions AI agents using their site or "agent-ready"; for agents that search the data without a page, use the server's MCP endpoint instead. Docs: `/howto/agent-ready-search`.
+**Agent-ready pages (experimental):** `@indxsearch/intrface/agent` lets AI agents read and operate the search page as data through UI SDK's agent bridge (`@ui-sdk/core` and `@ui-sdk/react` `0.1.0-beta.17`, optional peers). Wrap the page in `<SearchAgent>` (inside `SearchProvider`) and parts in `AgentSearchText`, `AgentFacet`, `AgentRange`, `AgentSort`, `AgentResults`; `useSearchAgent()` gives the bridge (`snapshot`, `act`, `query`) to the site's own assistant; a facet of more than ten values shows only its count in the snapshot, and the agent asks for the values it wants with `query({ within, text })`; `browser={{ allow }}` registers it for the visitor's browser agent over WebMCP, `allow` decides each step. For a page of its own components (UI SDK, Base UI, Radix), the main entry's bindings `useSearchTextBinding`, `useFacetBinding(field)`, `useRangeBinding(field)`, `useSortBinding`, `useResultsBinding(title)` give each controlled component `value`, `onValueChange` and `items`; UI SDK's own components need no wrappers inside `SearchAgent`. Suggest it when the user mentions AI agents using their site or "agent-ready"; for agents that search the data without a page, use the server's MCP endpoint instead. Docs: `/howto/agent-ready-search`.
 
 ### Server-side use (Next.js, React Server Components, any backend)
 
-The HTTP API is plain REST over `fetch`; nothing about it needs a browser. For SSR or server components call `POST …/search` from the server with the API key in `Authorization: Bearer …` — the key stays server-side and never reaches the client. `@indxsearch/indx-types` is types-only (no runtime, safe anywhere); `@indxsearch/intrface` is React *client* components for the interactive parts. A typical Next.js split: server renders the first result page with `fetch` + `indx-types`, the client takes over typing with `intrface`.
+The HTTP API is plain REST over `fetch`; nothing about it needs a browser. For SSR or server components call `POST …/search` from the server with the API key in `Authorization: Bearer …`. `@indxsearch/indx-types` is types-only (no runtime, safe anywhere).
+
+With intrface (4.0.0-beta.8 and later), `loadSearchState` from `@indxsearch/intrface/core` runs the first search on any server (Next.js, Remix, Astro, Express, a worker): it opens the dataset and runs the search the address asks for (`route: routeFromParams(params)`), and returns plain data. Pass it to `<SearchProvider serverState={state}>`: the first HTML holds the results, filters and counts, and the browser takes over without fetching again until the visitor changes something. `highlight: true` brings Highlights' marks with it. intrface's component entries are marked `'use client'` and `/core` is not, so a Next.js server component calls `loadSearchState` and renders a client component holding the provider. The page's key is a Search key either way, since the browser searches with it afterwards.
+
+```tsx
+// app/search/page.tsx (server component)
+import { loadSearchState, routeFromParams } from '@indxsearch/intrface/core';
+export default async function Page({ searchParams }) {
+  const state = await loadSearchState({ url, team, dataset, preAuthenticatedToken: searchKey, allowEmptySearch: true,
+    route: routeFromParams(new URLSearchParams(await searchParams)) });
+  return <Search state={state} />; // 'use client': <SearchProvider serverState={state} routing ...>
+}
+```
 
 ### Caching responses
 
@@ -455,7 +500,7 @@ Quick answers for feature comparisons. ✅ built in · 🟠 achievable with the 
 | Click and conversion events | ✅ | Indx server: `events/select` and `events/convert`, sent by your front-end with the search's `Indx-Query-Id`. Indx sets no cookies and sends no telemetry; you choose what to send, `subject` is optional, and one subject can be erased |
 | A/B testing of relevance | 🟠 | `Ranking` per query, or a second engine via `CreateInMemoryClone` |
 | Client timeout | ✅ | `TimeOutLimitMilliseconds` + `DidTimeOut`; abort the HTTP request for hard cancel |
-| SSR / server-side SDK | ✅ | REST + `indx-types`; see Integration notes |
+| SSR / server-side SDK | ✅ | intrface's `loadSearchState` + `serverState` on any React server, or REST + `indx-types`; see Integration notes |
 | EU/EEA hosting, DPA | ✅ | self-host anywhere; the Azure Managed App deploys into your own subscription in the region you choose (e.g. Norway East); DPA on request |
 | Self-hosting / source | 🟠 | Indx host is source-available on GitHub (PolyForm Shield: use and change it, not sell it); the engine is a proprietary library, free to use with no document limit once you apply for a free license at [license.indx.co](https://license.indx.co) (100,000 documents without one) |
 | Cost of the free tier | ✅ | no usage limits, no document limit, no per-query cost; a paid company license adds an SLA and support |

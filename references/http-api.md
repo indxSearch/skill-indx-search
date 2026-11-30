@@ -270,6 +270,8 @@ uncounted, and asking for one by name answers `404 coldNotFound`, as for one tha
 | POST | `boosts/from-filter` | `BoostProxy` | A boost for one search's `ranking.boosts` → `BoostProxy` |
 | POST | `buries/from-filter` | `BuryProxy` | A bury for one search's `ranking.buries`: the filter's documents scored lower → `BuryProxy` |
 | GET / PUT / DELETE | `boosts`, `buries` | rule list | The dataset's saved boost and bury rules, applied to every search |
+| GET | `filter-setup` | — | The dataset's filter panels in order, as a page draws them: `[{field, kind, label, valueCount?, levels?, edges?, display?, startCollapsed?}]`; the rules' choice until the owner sets them. Search key |
+| PUT | `filter-setup` | `{fields: [{field, label?, shown, kind?, edges?, display?, startCollapsed?}]}` | Sets the panels: order, names, panel, how each is drawn; `[]` back to the rules. `400 invalidArgument` for a field that is not Filterable and Facetable, a panel its type cannot have, or a `display` that cannot be drawn. Full key |
 | POST | `filters/load` | — | Pre-load all registered filters into memory → `204` |
 | GET | `filters/count` | — | Count cached filters → `{"count": n}` |
 | POST | `filters/delete` | `FilterProxy` | Release one cached filter → `204` (POST, not DELETE, because the filter key travels in the body) |
