@@ -159,7 +159,8 @@ Saved **boost rules** are the exception: their `{field, value}` condition is acc
 ### Sorting Behavior
 
 - **With search text**: every candidate is put in its tier of relevance first (the rung, the field the words were met in, the reranker's score with boosts and buries), then sorted by the field inside its tier, then by score. A sort by price keeps the best matches first and orders each band of them by price.
-- **Empty search** (no text): Sorting becomes the **primary** ordering function.
+- **Empty search** (no text): Sorting becomes the **primary** ordering function, after boosts and buries.
+- **A sort the visitor picks** ("Price: low to high"): on the Indx server the dataset's saved boost rules come before the sort field, in an empty search and a text search alike. Send `"ranking": { "boostRules": false }` with such a search and the list is by the field (bury rules still apply; `buryRules: false` leaves them out too). Keep the rules for the page's own order. @indxsearch/intrface does this: `setSort` is the visitor's, `defaultSort` the page's.
 - Works on both numbers and strings (A to Z, 1 to 9). Default: descending. Set `SortAscending = true` to invert.
 - To reset: set `query.SortBy = null`.
 
@@ -261,7 +262,7 @@ For a whole-catalogue reload use `POST …/replace` (Indx): the old index keeps 
 
 Boosts lift matching documents. Two layers:
 
-- **Saved boost rules** (web console **Boost rules** tab; `GET/PUT/DELETE …/boosts`): a rule has a name, an `enabled` flag, conditions on filterable fields (`{field, value}` or `{field, min, max}`, joined with AND/OR), a strength (Low/Med/High) and an optional schedule (`activeFrom`, `activeUntil` dates): campaign windows without code changes. Rules stack, and apply to every search.
+- **Saved boost rules** (web console **Boost rules** tab; `GET/PUT/DELETE …/boosts`): a rule has a name, an `enabled` flag, conditions on filterable fields (`{field, value}` or `{field, min, max}`, joined with AND/OR), a strength (Low/Med/High) and an optional schedule (`activeFrom`, `activeUntil` dates): campaign windows without code changes. Rules stack, and apply to every search unless it sends `ranking.boostRules: false` (do so for a sort the visitor picked, or the rules order the list before the field).
 - **Ad-hoc boosts per query** (`Query.Ranking.Boosts`, `ranking.boosts` over HTTP / `POST …/boosts/from-filter`): boost any filter, including an IN filter of many values. This is how **per-user personalisation** works: build a boost list from the user's history or segment and pass it with the query; hundreds of thousands of boosted documents cost little. See [references/csharp.md](references/csharp.md#boosts).
 - **Bury**, the counterpart: a bury scores the documents its filter holds lower by its strength and moves nothing else (`ISearchEngine.CreateBury`, `Ranking.Buries`; over HTTP `POST …/buries/from-filter`, `ranking.buries`, and saved bury rules under `GET/PUT/DELETE …/buries`, which apply to every search). Use it for out-of-stock items or an outlet category that should stay findable but sink.
 
@@ -396,6 +397,7 @@ The C# NuGet API returns document keys and scores (not full documents) in `resul
 For React 19+ projects, [@indxsearch/intrface](https://github.com/indxSearch/indx-intrface) implements all of the above patterns as drop-in components: `SearchProvider`, `SearchInput`, `SearchResults`, `ValueFilterPanel`, `RangeFilterPanel`, `ActiveFiltersPanel`, `SortByPanel`, and more. See the [indx-intrface README](https://github.com/indxSearch/indx-intrface) for full component API. Newer in 4.0 (beta.7 unless marked):
 
 - `AutoFilters` builds the filter column from the dataset and the owner's Filter panels (see above); `display`, `rangeDisplay` and `valueDisplay` set how panels are drawn from the page.
+- A sort the visitor picks (`setSort`, the sort menu, the address, the ask flow) leaves the dataset's boost rules out (`ranking.boostRules: false`), so "Price: low to high" is by price; `<SearchProvider defaultSort={{ field, ascending }}>` is the page's own order, a tie-break within relevance with the rules kept.
 - `<SearchInput showSort />` puts the sort order at the field's end, a quiet button reading "Relevance" or the field with its direction, in place of a Sort by panel; `sortOptions` gives your own labels.
 - `<Highlight result={result} field="title" />` (beta.8) in a result template marks the words the search found whole or as a word's start, in the field it found them in, from the match report (`enableMatchReport`, asked only while a Highlight is on the page). Words found within a typo, by a compound part or a synonym are not marked yet.
 - Server rendering: see Integration notes.
