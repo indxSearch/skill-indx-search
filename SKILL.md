@@ -11,7 +11,7 @@ If you are **evaluating** Indx against a feature list, read [Capability summary]
 
 ## Versions & Compatibility: read first
 
-This skill targets **Indx 6**: IndxSearchLib **6.0** (.NET 10), the Indx server **2.0** (team-scoped HTTP API, OpenAPI document `v2.0-beta`, token-only auth), and `@indxsearch/intrface` and `@indxsearch/types` **4.0**. Everything below assumes Indx 6.
+This skill targets **Indx 6**: IndxSearchLib **6.0** (.NET 10), the Indx server **2.0** (team-scoped HTTP API, OpenAPI document `v2.0`, token-only auth), and `@indxsearch/intrface` and `@indxsearch/types` **4.0**. Everything below assumes Indx 6.
 
 Install the front-end with `npm i @indxsearch/intrface` (its types, `@indxsearch/types`, come with it; add `@indxsearch/systm @indxsearch/pixl` for Indx's own look, `@indxsearch/intrface/indx`). The 3.x line, and `@indxsearch/indx-types`, the types' name before 4.0, speak the v5 wire.
 
@@ -528,7 +528,7 @@ Quick answers for feature comparisons. ✅ built in · 🟠 achievable with the 
   - [IndxSearchLib NuGet](https://www.nuget.org/packages/IndxSearchLib/) — core search engine (.NET 10, 6.0)
 - **HTTP API**
   - [Indx](https://github.com/indxSearch/Indx) — self-host server template (ASP.NET Core)
-  - OpenAPI spec — every Indx server publishes its own at `/swagger/v2.0-beta/swagger.json` (e.g. `https://localhost:5001/swagger/v2.0-beta/swagger.json`)
+  - OpenAPI spec — every Indx server publishes its own at `/swagger/v2.0/swagger.json` (e.g. `https://localhost:5001/swagger/v2.0/swagger.json`)
 - **Node.js / TypeScript**
   - [@indxsearch/types](https://www.npmjs.com/package/@indxsearch/types) — TypeScript type definitions
 - **Frontend**

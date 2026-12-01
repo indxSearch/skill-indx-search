@@ -4,7 +4,7 @@ For non-.NET tech stacks, deploy the Indx server and interact via REST. For setu
 
 This page is for the Indx server **2.0** (and its betas from beta 4) (IndxSearchLib 6.0 inside). A server on beta 3 or earlier speaks the v5 shape (`coverageDepth`, `truncationIndex`, enums as numbers): see [migration-v5-to-v6.md](migration-v5-to-v6.md).
 
-**OpenAPI spec**: `https://localhost:5001/swagger/v2.0-beta/swagger.json`
+**OpenAPI spec**: `https://localhost:5001/swagger/v2.0/swagger.json`
 
 ## Authentication
 
