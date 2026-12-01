@@ -2,7 +2,7 @@
 
 For non-.NET tech stacks, deploy the Indx server and interact via REST. For setup, deployment, and configuration see [cloudapi-setup.md](cloudapi-setup.md).
 
-This page is for the Indx server **2.0 beta 4 and later** (IndxSearchLib 6.0 inside). A server on beta 3 or earlier speaks the v5 shape (`coverageDepth`, `truncationIndex`, enums as numbers): see [migration-v5-to-v6.md](migration-v5-to-v6.md).
+This page is for the Indx server **2.0** (and its betas from beta 4) (IndxSearchLib 6.0 inside). A server on beta 3 or earlier speaks the v5 shape (`coverageDepth`, `truncationIndex`, enums as numbers): see [migration-v5-to-v6.md](migration-v5-to-v6.md).
 
 **OpenAPI spec**: `https://localhost:5001/swagger/v2.0-beta/swagger.json`
 
@@ -765,7 +765,7 @@ curl -X POST "$BASE/documents/lookup" \
 The token comes from the portal (Account → API Key); put it and your team in env vars.
 
 ```bash
-pnpm add @indxsearch/indx-types axios
+pnpm add @indxsearch/types axios
 ```
 
 ```typescript

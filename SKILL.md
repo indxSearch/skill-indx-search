@@ -1,6 +1,6 @@
 ---
 name: indx-search
-description: Indx Search integration skill for AI coding agents, for Indx 6 (IndxSearchLib 6.0, Indx server 2.0 beta 4 and later). Use when building or evaluating search with Indx, a high-performance, typo-tolerant search engine that counts what it finds: each query word is matched exactly, then within one or two edits, and fields can also be matched inside their words, with no tokenizers or per-language stemmers to configure. Covers C# NuGet (IndxSearchLib) and HTTP API (Indx) integration, a built-in MCP server, field configuration and weighting, search-as-you-type, filters and facets, boost rules (incl. scheduled campaigns and per-user personalisation), synonyms, vector and hybrid search, Search or ask (questions answered from your own records, in the same search field), real-time document updates, zero-downtime reindexing, server-side (SSR) usage, and search UX patterns.
+description: Indx Search integration skill for AI coding agents, for Indx 6 (IndxSearchLib 6.0, Indx server 2.0). Use when building or evaluating search with Indx, a high-performance, typo-tolerant search engine that counts what it finds: each query word is matched exactly, then within one or two edits, and fields can also be matched inside their words, with no tokenizers or per-language stemmers to configure. Covers C# NuGet (IndxSearchLib) and HTTP API (Indx) integration, a built-in MCP server, field configuration and weighting, search-as-you-type, filters and facets, boost rules (incl. scheduled campaigns and per-user personalisation), synonyms, vector and hybrid search, Search or ask (questions answered from your own records, in the same search field), real-time document updates, zero-downtime reindexing, server-side (SSR) usage, and search UX patterns.
 ---
 
 # Indx Search — Agent Skill
@@ -11,9 +11,9 @@ If you are **evaluating** Indx against a feature list, read [Capability summary]
 
 ## Versions & Compatibility: read first
 
-This skill targets **Indx 6**: IndxSearchLib **6.0** (.NET 10), the Indx server **2.0 beta 4** and later (team-scoped HTTP API, OpenAPI document `v2.0-beta`, token-only auth), and `@indxsearch/intrface` and `indx-types` **4.0**. Everything below assumes Indx 6.
+This skill targets **Indx 6**: IndxSearchLib **6.0** (.NET 10), the Indx server **2.0** (team-scoped HTTP API, OpenAPI document `v2.0-beta`, token-only auth), and `@indxsearch/intrface` and `@indxsearch/types` **4.0**. Everything below assumes Indx 6.
 
-The 4.0 front-end packages are prereleases on npm's `beta` tag; a plain install still gets the 3.x line, which speaks the v5 wire. Install them with `npm i @indxsearch/intrface@beta @indxsearch/indx-types@beta` (intrface brings the matching `@indxsearch/systm` beta with it).
+Install the front-end with `npm i @indxsearch/intrface` (its types, `@indxsearch/types`, come with it; add `@indxsearch/systm @indxsearch/pixl` for Indx's own look, `@indxsearch/intrface/indx`). The 3.x line, and `@indxsearch/indx-types`, the types' name before 4.0, speak the v5 wire.
 
 **Before giving any integration guidance, establish which version the user is on.** The versions differ in ways that silently break copy-pasted code: v6 query settings sent to a v5 server are ignored, and v5 code does not compile against IndxSearchLib 6.0. Detection signals:
 
@@ -347,7 +347,7 @@ document.
 
 ## Search UX Patterns
 
-These patterns come from [indx-intrface](https://github.com/indxSearch/indx-intrface), a React component library for Indx Search. Even if you're not using the library, these are good principles to follow when building search UI on top of Indx.
+These patterns come from [intrface](https://github.com/indxSearch/intrface), the search interface library for Indx. Even if you're not using the library, these are good principles to follow when building search UI on top of Indx.
 
 ### Preserving empty facets
 
@@ -394,12 +394,12 @@ The C# NuGet API returns document keys and scores (not full documents) in `resul
 
 ### React component library
 
-For React 19+ projects, [@indxsearch/intrface](https://github.com/indxSearch/indx-intrface) implements all of the above patterns as drop-in components: `SearchProvider`, `SearchInput`, `SearchResults`, `ValueFilterPanel`, `RangeFilterPanel`, `ActiveFiltersPanel`, `SortByPanel`, and more. See the [indx-intrface README](https://github.com/indxSearch/indx-intrface) for full component API. Newer in 4.0 (beta.7 unless marked):
+For React 19+ projects, [@indxsearch/intrface](https://github.com/indxSearch/intrface) implements all of the above patterns as drop-in components: `SearchProvider`, `SearchInput`, `SearchResults`, `ValueFilterPanel`, `RangeFilterPanel`, `ActiveFiltersPanel`, `SortByPanel`, and more. See the [intrface README](https://github.com/indxSearch/intrface/tree/main/packages/indx-intrface) for the full component API. Newer in 4.0 (beta.7 unless marked):
 
 - `AutoFilters` builds the filter column from the dataset and the owner's Filter panels (see above); `display`, `rangeDisplay` and `valueDisplay` set how panels are drawn from the page.
 - A sort the visitor picks (`setSort`, the sort menu, the address, the ask flow) leaves the dataset's boost rules out (`ranking.boostRules: false`), so "Price: low to high" is by price; `<SearchProvider defaultSort={{ field, ascending }}>` is the page's own order, a tie-break within relevance with the rules kept.
 - `<SearchInput showSort />` puts the sort order at the field's end, a quiet button reading "Relevance" or the field with its direction, in place of a Sort by panel; `sortOptions` gives your own labels.
-- `<Highlight result={result} field="title" />` (beta.8) in a result template marks the words the search found whole or as a word's start, in the field it found them in, from the match report (`enableMatchReport`, asked only while a Highlight is on the page). Words found within a typo, by a compound part or a synonym are not marked yet.
+- `<Highlight result={result} field="title" />` in a result template marks the words the search found whole or as a word's start, in the field it found them in, from the match report (`enableMatchReport`, asked only while a Highlight is on the page). Words found within a typo, by a compound part or a synonym are not marked yet.
 - Server rendering: see Integration notes.
 
 **The key a front-end ships is public.** `SearchProvider` sends its `preAuthenticatedToken` from the browser, so every visitor can read it. Always create it with the access level **Search only**, limited to the team and datasets the page searches — never a Read or Full access key. For a production site make it a **team key** (Manage team → API keys, created by a team Admin), so it keeps working when the person who made it leaves the team; it can be set to never expire, and it can be shown again from the list if the value is lost. intrface 3.3.0+ needs nothing more; earlier versions also call `PUT …/datasets/{name}`, which a Search key may make on an existing dataset.
@@ -412,9 +412,9 @@ For React 19+ projects, [@indxsearch/intrface](https://github.com/indxSearch/ind
 
 ### Server-side use (Next.js, React Server Components, any backend)
 
-The HTTP API is plain REST over `fetch`; nothing about it needs a browser. For SSR or server components call `POST …/search` from the server with the API key in `Authorization: Bearer …`. `@indxsearch/indx-types` is types-only (no runtime, safe anywhere).
+The HTTP API is plain REST over `fetch`; nothing about it needs a browser. For SSR or server components call `POST …/search` from the server with the API key in `Authorization: Bearer …`. `@indxsearch/types` is types-only (no runtime, safe anywhere).
 
-With intrface (4.0.0-beta.8 and later), `loadSearchState` from `@indxsearch/intrface/core` runs the first search on any server (Next.js, Remix, Astro, Express, a worker): it opens the dataset and runs the search the address asks for (`route: routeFromParams(params)`), and returns plain data. Pass it to `<SearchProvider serverState={state}>`: the first HTML holds the results, filters and counts, and the browser takes over without fetching again until the visitor changes something. `highlight: true` brings Highlights' marks with it. intrface's component entries are marked `'use client'` and `/core` is not, so a Next.js server component calls `loadSearchState` and renders a client component holding the provider. The page's key is a Search key either way, since the browser searches with it afterwards.
+With intrface 4.0, `loadSearchState` from `@indxsearch/intrface/core` runs the first search on any server (Next.js, Remix, Astro, Express, a worker): it opens the dataset and runs the search the address asks for (`route: routeFromParams(params)`), and returns plain data. Pass it to `<SearchProvider serverState={state}>`: the first HTML holds the results, filters and counts, and the browser takes over without fetching again until the visitor changes something. `highlight: true` brings Highlights' marks with it. intrface's component entries are marked `'use client'` and `/core` is not, so a Next.js server component calls `loadSearchState` and renders a client component holding the provider. The page's key is a Search key either way, since the browser searches with it afterwards.
 
 ```tsx
 // app/search/page.tsx (server component)
@@ -502,7 +502,7 @@ Quick answers for feature comparisons. ✅ built in · 🟠 achievable with the 
 | Click and conversion events | ✅ | Indx server: `events/select` and `events/convert`, sent by your front-end with the search's `Indx-Query-Id`. Indx sets no cookies and sends no telemetry; you choose what to send, `subject` is optional, and one subject can be erased |
 | A/B testing of relevance | 🟠 | `Ranking` per query, or a second engine via `CreateInMemoryClone` |
 | Client timeout | ✅ | `TimeOutLimitMilliseconds` + `DidTimeOut`; abort the HTTP request for hard cancel |
-| SSR / server-side SDK | ✅ | intrface's `loadSearchState` + `serverState` on any React server, or REST + `indx-types`; see Integration notes |
+| SSR / server-side SDK | ✅ | intrface's `loadSearchState` + `serverState` on any React server, or REST + `@indxsearch/types`; see Integration notes |
 | EU/EEA hosting, DPA | ✅ | self-host anywhere; the Azure Managed App deploys into your own subscription in the region you choose (e.g. Norway East); DPA on request |
 | Self-hosting / source | 🟠 | Indx host is source-available on GitHub (PolyForm Shield: use and change it, not sell it); the engine is a proprietary library, free to use with no document limit once you apply for a free license at [license.indx.co](https://license.indx.co) (100,000 documents without one) |
 | Cost of the free tier | ✅ | no usage limits, no document limit, no per-query cost; a paid company license adds an SLA and support |
@@ -530,6 +530,6 @@ Quick answers for feature comparisons. ✅ built in · 🟠 achievable with the 
   - [Indx](https://github.com/indxSearch/Indx) — self-host server template (ASP.NET Core)
   - OpenAPI spec — every Indx server publishes its own at `/swagger/v2.0-beta/swagger.json` (e.g. `https://localhost:5001/swagger/v2.0-beta/swagger.json`)
 - **Node.js / TypeScript**
-  - [@indxsearch/indx-types](https://www.npmjs.com/package/@indxsearch/indx-types) — TypeScript type definitions
+  - [@indxsearch/types](https://www.npmjs.com/package/@indxsearch/types) — TypeScript type definitions
 - **Frontend**
-  - [indx-intrface](https://github.com/indxSearch/indx-intrface) — React search UI components (@indxsearch/intrface)
+  - [intrface](https://github.com/indxSearch/intrface) — search interfaces for Indx (@indxsearch/intrface)
