@@ -42,7 +42,7 @@ If the user is on **v6**, proceed normally. If on **v5**: either answer for thei
 
 ## Choosing Your Integration Path
 
-**C# / .NET project** → Use the [IndxSearchLib NuGet package](https://www.nuget.org/packages/IndxSearchLib/) directly (.NET 10, 6.0; a preview needs `--prerelease`). Embed search into your application with no external dependencies. See [references/csharp.md](references/csharp.md) for full API reference.
+**C# / .NET project** → Use the [IndxSearchLib NuGet package](https://www.nuget.org/packages/IndxSearchLib/) directly (.NET 10, 6.0). Embed search into your application with no external dependencies. See [references/csharp.md](references/csharp.md) for full API reference.
 
 **Any other tech stack** (Node.js, Python, Java, etc.) → Deploy the [Indx](https://github.com/indxSearch/Indx) HTTP API server and interact via REST (.NET 10). Recommended deployment target: Azure App Service. See [references/cloudapi-setup.md](references/cloudapi-setup.md) for setup and deployment, and [references/http-api.md](references/http-api.md) for endpoints, schemas, and data loading.
 

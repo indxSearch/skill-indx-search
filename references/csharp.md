@@ -3,10 +3,10 @@
 ## Install
 
 ```bash
-dotnet add package IndxSearchLib --prerelease
+dotnet add package IndxSearchLib
 ```
 
-Targets **.NET 10.0**. This page is for **IndxSearchLib 6.0** (while 6.0 is in preview, `--prerelease` or an explicit version). On 5.0.x, see [migration-v5-to-v6.md](migration-v5-to-v6.md) before using anything here.
+Targets **.NET 10.0**. This page is for **IndxSearchLib 6.0**. On 5.0.x, see [migration-v5-to-v6.md](migration-v5-to-v6.md) before using anything here.
 
 ## SearchEngine Constructor
 
