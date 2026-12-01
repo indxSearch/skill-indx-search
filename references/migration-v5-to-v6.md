@@ -6,7 +6,7 @@ Use this when a project is on **Indx 5** and moves to **Indx 6**:
 |---|---|---|
 | C# library | `IndxSearchLib` 5.0.x | `IndxSearchLib` 6.0 |
 | Indx server | 2.0.0-beta.1 to beta.3 | 2.0.0-beta.4 and later (same routes, `/api/teams/…`) |
-| npm | `@indxsearch/indx-types` 3.x, `@indxsearch/intrface` 3.x | 4.0 of both |
+| npm | `@indxsearch/indx-types` 3.x, `@indxsearch/intrface` 3.x | `@indxsearch/types` 4.0 (the same package, renamed), `@indxsearch/intrface` 4.0 |
 
 Every name below that is marked as Indx 5 is in IndxSearchLib 5.0.6, the last 5.0 release, so
 the guide covers any 5.0.x project. v6 is a breaking release on purpose, without compatibility
@@ -37,7 +37,7 @@ against v5 lists as a regression test.
   `Query.Candidates` and `Query.Ranking` exist and `Query.EnableCoverage` does not.
 - **HTTP:** a v6 server answers a search with `count`, `ranked` and `toleranceCounts` and without
   `truncationIndex`, and writes enums by name (`"systemState": "Ready"`, where v5 wrote `4`).
-- **npm:** `@indxsearch/indx-types` and `@indxsearch/intrface` 4.0 and later speak v6; 3.x speaks v5.
+- **npm:** `@indxsearch/types` and `@indxsearch/intrface` 4.0 and later speak v6; 3.x (and `@indxsearch/indx-types`, the types' name before 4.0) speaks v5.
 
 If the project is on v5 and the user does not want to upgrade, write v5 code: do not apply
 anything below to it.
@@ -298,9 +298,11 @@ sets none, the default.
 
 ---
 
-## 8. intrface and indx-types (npm)
+## 8. intrface and the types (npm)
 
-Upgrade both to 4.0 together; they need a v6 server.
+Upgrade both to 4.0 together; they need a v6 server. The types are `@indxsearch/types` from 4.0 (they were `@indxsearch/indx-types`): change the package and the imports.
+
+- **The look:** the main entry draws a neutral look that takes the page's theme. For Indx's look, import from `@indxsearch/intrface/indx` and install `@indxsearch/systm` and `@indxsearch/pixl`.
 
 - **`SearchProvider`:** `mode`, `match`, `candidates` and `ranking` in place of `enableCoverage`,
   `coverageDepth` (now `candidates={{ maxCandidates }}`) and `initialCoverageSetup`. A part the page
@@ -314,7 +316,7 @@ Upgrade both to 4.0 together; they need a v6 server.
   `SearchResults` dims the list instead when the judge reads the answer as not in it (`notFound`).
   `held` says asking is held (the day's budget spent, the provider refusing answers), when nothing
   is offered in any mode. `SearchOrAskMode` and `pageMode` are exported.
-- **indx-types:** `QueryProxy`, `MatchSetup`, `CandidateSetup`, `RankingProxy`, `Result` and
+- **The types:** `QueryProxy`, `MatchSetup`, `CandidateSetup`, `RankingProxy`, `Result` and
   `FieldProxy` as the server has them, `CombinedFilterProxy` with `filters`, and string enums
   (`SearchMode`, `Tolerance`, `Rungs`, `IndexTerms`, `BoostStrength` with `Med` where it had
   `Medium`). `CoverageSetup`, `CloudQuery` and `CoverageStrictness` are gone.
@@ -346,5 +348,5 @@ Upgrade both to 4.0 together; they need a v6 server.
 5. Set each dataset's query parameters again after upgrading the server.
 6. Smoke-test a search with and without a typo, and one with no hit (`isFallback`).
 
-**intrface:** upgrade `@indxsearch/indx-types` and `@indxsearch/intrface` to 4.0 together and
+**intrface:** move to `@indxsearch/types` (was `@indxsearch/indx-types`) and `@indxsearch/intrface` 4.0 together and
 rename the provider's props (8).

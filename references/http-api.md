@@ -2,7 +2,7 @@
 
 For non-.NET tech stacks, deploy the Indx server and interact via REST. For setup, deployment, and configuration see [cloudapi-setup.md](cloudapi-setup.md).
 
-This page is for the Indx server **2.0 beta 4 and later** (IndxSearchLib 6.0 inside). A server on beta 3 or earlier speaks the v5 shape (`coverageDepth`, `truncationIndex`, enums as numbers): see [migration-v5-to-v6.md](migration-v5-to-v6.md).
+This page is for the Indx server **2.0** (and its betas from beta 4) (IndxSearchLib 6.0 inside). A server on beta 3 or earlier speaks the v5 shape (`coverageDepth`, `truncationIndex`, enums as numbers): see [migration-v5-to-v6.md](migration-v5-to-v6.md).
 
 **OpenAPI spec**: `https://localhost:5001/swagger/v2.0-beta/swagger.json`
 
@@ -399,7 +399,7 @@ Full (with defaults shown; send only what the search must decide, see below):
                   "fillReach": 0, "fillWithMostWords": false },
   "ranking": { "rerank": true, "share": 0.2, "typingShift": 0.5, "longFieldFrom": 200, "longFieldWeightFloor": 0,
                "wholeQueryFloor": true, "heaviestFieldFirst": false, "fieldWeights": null, "fieldBoosts": null,
-               "boosts": null, "buries": null },
+               "boosts": null, "buries": null, "boostRules": null, "buryRules": null },
   "enableFacets": false,
   "enableMatchReport": false,
   "measureFit": false,
@@ -448,6 +448,9 @@ The v5 members (`enableCoverage`, `coverageDepth`, `coverageSetup`, `enableBoost
 - `ranking.boosts` / `ranking.buries` — the tokens from `boosts/from-filter` and
   `buries/from-filter`; a list that is not empty is on. The dataset's saved boost and bury rules
   apply to every search.
+- `ranking.boostRules` / `ranking.buryRules`: `false` leaves the dataset's saved boost (or bury)
+  rules out of this search; null or left out applies them. The search's own `boosts` and `buries`
+  apply either way. Any key may send them; a dataset cannot set them as its default (400).
 - `enableMatchReport` — the result's `matchReport` says for each returned record how each query
   word was met (`Whole`, `Prefix`, `Suffix`, `Joined`, `RunTogether`, `OneEdit`, `TwoEdits`,
   `ThreeEdits`, `Synonym`, `NotFound`) and in which field; for `Synonym` also which one (`synonym`,
@@ -479,7 +482,7 @@ The v5 members (`enableCoverage`, `coverageDepth`, `coverageSetup`, `enableBoost
   first in the ranking kept, nothing moved; `offset` counts the records kept. `count` and the facets
   count records; a record with none of the fields, or null, stands alone. The fields need a role and may not be arrays (else a `reason`).
 
-`sortBy` — field name as a **string** (e.g. `"price"`). On a text search the records are sorted by it within each tier of relevance, the best matches first; an empty search sorts by it alone.
+`sortBy` — field name as a **string** (e.g. `"price"`). On a text search the records are sorted by it within each tier of relevance, the best matches first; an empty search sorts by it alone. The dataset's saved boost and bury rules come before it in both: for a sort the visitor picked, send `"ranking": { "boostRules": false }` so the rules do not lead.
 
 `ranking.fieldBoosts` — per-query multipliers on each field's configured `weight`:
 ```json
@@ -762,7 +765,7 @@ curl -X POST "$BASE/documents/lookup" \
 The token comes from the portal (Account → API Key); put it and your team in env vars.
 
 ```bash
-pnpm add @indxsearch/indx-types axios
+pnpm add @indxsearch/types axios
 ```
 
 ```typescript
