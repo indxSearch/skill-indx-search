@@ -21,7 +21,7 @@ What changes, in order of how much code it touches:
 2. **The result.** It says how many records answer (`Count`) and how they spread over the typo
    levels (`ToleranceCounts`), in place of a truncation index. The list is what was counted.
 3. **Fields.** `Searchable` is two roles: matched by whole words (`WordMatching`) and matched
-   inside words (`PatternMatching`). The index sizes move from the configuration to the field.
+   by pattern, inside words and across them (`PatternMatching`). The index sizes move from the configuration to the field.
 4. **The configuration.** `WordMatcherSetup` is gone (fuzzy matching is set per search), and the
    scoring mode is chosen instead of inferred.
 
@@ -174,7 +174,7 @@ field.PatternMatching = PatternMatchingSetup.Default;
 
 `WordMatching` alone matches whole words only, within the field's `Tolerance` (`OneEdit` by
 default): the right choice for codes, identifiers and tags. `PatternMatching` alone matches inside
-words and stays out of the word lookup, so it orders records but does not count them.
+words and across them, and stays out of the word lookup, so it orders records but does not count them.
 
 - **A configuration made with `Init` searches nothing until one of the two is set.** Code that set
   `Searchable` after `Init` must set the new roles instead, or no field is searched.

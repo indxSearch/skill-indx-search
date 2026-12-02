@@ -154,7 +154,7 @@ How a searched field is matched:
 | Setting | What it does |
 |---|---|
 | `WordMatching = true` | Matched by its whole words, exactly and within the edits its `Tolerance` allows; its words are in the word lookup, so the field **counts**. Every word from `TokenizerSetup.MinimumWordSize` (2) is indexed ("A4", "XL") |
-| `PatternMatching` | Matched inside its words: on a `FieldProxy` true or false (true takes `PatternMatchingSetup.Default` unless `IndexSizes` and the start and stop characters say otherwise); on a `Field` a `PatternMatchingSetup?`. `Default` is sizes `[3]`, two start characters, no stop character. `new PatternMatchingSetup([2, 3])` matches short values (tags, codes) by two characters; a stop character anchors the end. Alone, a field orders records but cannot narrow them |
+| `PatternMatching` | Matched by pattern, by short runs of characters inside words and across the space between them: on a `FieldProxy` true or false (true takes `PatternMatchingSetup.Default` unless `IndexSizes` and the start and stop characters say otherwise); on a `Field` a `PatternMatchingSetup?`. `Default` is sizes `[3]`, two start characters, no stop character. `new PatternMatchingSetup([2, 3])` matches short values (tags, codes) by two characters; a stop character anchors the end. Alone, a field orders records but cannot narrow them |
 | `Tolerance` | The most edits the field allows: `Exact`, `OneEdit` (default), `TwoEdits`, `ThreeEdits`. Capped by the search's `Match.Tolerance` |
 | `RerankWeight` | The field's weight in the reranker; 0 leaves it out of the reranker and the word lookup (it still counts through BM25F) |
 | `TypingPrefixFrom` | From how many letters the word being typed matches the start of a longer word in this field |

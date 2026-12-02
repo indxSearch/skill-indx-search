@@ -1,11 +1,11 @@
 ---
 name: indx-search
-description: Indx Search integration skill for AI coding agents, for Indx 6 (IndxSearchLib 6.0, Indx server 2.0). Use when building or evaluating search with Indx, a high-performance, typo-tolerant search engine that counts what it finds: each query word is matched exactly, then within one or two edits, and fields can also be matched inside their words, with no tokenizers or per-language stemmers to configure. Covers C# NuGet (IndxSearchLib) and HTTP API (Indx) integration, a built-in MCP server, field configuration and weighting, search-as-you-type, filters and facets, boost rules (incl. scheduled campaigns and per-user personalisation), synonyms, vector and hybrid search, Search or ask (questions answered from your own records, in the same search field), real-time document updates, zero-downtime reindexing, server-side (SSR) usage, and search UX patterns.
+description: Indx Search integration skill for AI coding agents, for Indx 6 (IndxSearchLib 6.0, Indx server 2.0). Use when building or evaluating search with Indx, a high-performance, typo-tolerant search engine that counts what it finds: each query word is matched exactly, then within one or two edits, and fields can also be matched by pattern, with no tokenizers or per-language stemmers to configure. Covers C# NuGet (IndxSearchLib) and HTTP API (Indx) integration, a built-in MCP server, field configuration and weighting, search-as-you-type, filters and facets, boost rules (incl. scheduled campaigns and per-user personalisation), synonyms, vector and hybrid search, Search or ask (questions answered from your own records, in the same search field), real-time document updates, zero-downtime reindexing, server-side (SSR) usage, and search UX patterns.
 ---
 
 # Indx Search — Agent Skill
 
-Indx is a high-performance search engine for structured and unstructured text. A search looks each query word up exactly, then within one edit, then two, and counts the records that hold every word; fields can also be matched inside their words by pattern. Typos, inflections by beginning, compound words and messy input are handled without language configuration. See [Language handling](#language-handling) for exactly what that covers and where synonyms come in.
+Indx is a high-performance search engine for structured and unstructured text. A search looks each query word up exactly, then within one edit, then two, and counts the records that hold every word; fields can also be matched by pattern, by short runs of characters inside words and across the space between them. Typos, inflections by beginning, compound words and messy input are handled without language configuration. See [Language handling](#language-handling) for exactly what that covers and where synonyms come in.
 
 If you are **evaluating** Indx against a feature list, read [Capability summary](#capability-summary) first. It answers the usual comparison questions directly.
 
@@ -102,7 +102,7 @@ Fields must be explicitly marked with their roles before indexing. **A field con
 | Role | Purpose | Notes |
 |------|---------|-------|
 | **WordMatching** | Matched by its whole words: exactly and within the edits its `Tolerance` allows. Its words are in the word lookup, so it is **counted** | At least one searched field needs it for a search to narrow. Right for names, titles, codes, tags |
-| **PatternMatching** | Matched inside its words, so a query finds it by part of a word (`PatternMatchingSetup`) | Alone it only orders records, it cannot narrow them. Add it to titles, names typed in part and descriptions |
+| **PatternMatching** | Matched by short runs of characters cut from its whole text, inside words and across the space between them, so a query finds it by part of a word or of a phrase (`PatternMatchingSetup`) | Alone it only orders records, it cannot narrow them. Add it to titles, names typed in part and descriptions |
 | **Filterable** | Available for filter operations | The field's **type** decides the kind: value filters on non-numeric fields, range filters on numeric ones |
 | **Facetable** | Used for aggregations | Value counts over everything the search counted |
 | **Sortable** | Enables result ordering | Works on numbers and strings. See sorting behavior below |
@@ -208,7 +208,7 @@ when the user wants a filter column non-developers can change without a deploy.
 Indx has no per-language tokenizer, stemmer or stop-word list, and does not need one to work in Norwegian, English or mixed-language data. What replaces them:
 
 - **Typos and spelling variants**: one edit from three letters, two from six (`Match.Tolerance`, `OneEditFrom`, `TwoEditsFrom`), three from nine with `Tolerance.ThreeEdits`.
-- **Words being typed**: the word at the cursor is matched as the start of a longer word (*bok* finds *bokhandel* while typing). A finished word is matched whole. In a field with `PatternMatching`, any part of a word matches too, ranked below whole words.
+- **Words being typed**: the word at the cursor is matched as the start of a longer word (*bok* finds *bokhandel* while typing). A finished word is matched whole. In a field with `PatternMatching`, any part of a word matches too, and so does a run of text that crosses from one word into the next, ranked below whole words.
 - **Compound words (sammensatte ord)**: a compound is linked to its parts when the index is built (`CompoundSetup`, on by default), so *ost* finds *brunost* and *geitost*, *hvitløksmør* finds records holding *hvitløk smør*, and two query words find the compound they make. Words typed together or apart match too (`Match.JoinedWords`). No dictionary is involved.
 - **Accents and national letters**: folded before matching, *é* as *e*, *å* as *a*, one-way by default: *gra* finds *grå*, and *grå* still means *grå*. Dashes, quotes and odd spaces are read as plain ones, and invisible characters removed. See *Text rules* below to change it.
 - **Domain vocabulary**: synonyms, editable by editors without code (next section).
