@@ -3,10 +3,10 @@
 ## Install
 
 ```bash
-dotnet add package IndxSearchLib
+dotnet add package Indx
 ```
 
-Targets **.NET 10.0**. This page is for **IndxSearchLib 6.0**. On 5.0.x, see [migration-v5-to-v6.md](migration-v5-to-v6.md) before using anything here.
+Targets **.NET 10.0**, on Windows x64, macOS (Apple silicon and Intel) and Linux x64 (glibc 2.28 or newer). This page is for **Indx 6.1**. A project on 6.0 has the same API under an older package reference: replace it with `Indx`, since 6.0 has known bugs that will not be fixed. On 5.0.x, write the integration again against this page: the names changed.
 
 ## SearchEngine Constructor
 
@@ -259,8 +259,7 @@ var query = new Query("search text", maxResults)
 ```
 
 The three parts are never null. On 5.0 their settings were `CoverageSetup`, `CoverageDepth`,
-`EnableBoost` and members of the query itself; [migration-v5-to-v6.md](migration-v5-to-v6.md) maps
-each.
+`EnableBoost` and members of the query itself; set them anew here rather than translating names.
 
 `Ranking.FieldBoosts`: per-query multipliers on each field's `Weight` (`Weight = 3.0f` × boost `2.0f` = 6×; fields not listed keep their `Weight`). Works in both scoring modes. **Every key must be a searched field**: an unknown key, or a field no longer searched, makes `Search` return an empty `Result` with its `Reason` naming the field. `Ranking.FieldWeights` is the reranker's counterpart, a field's reranking weight for this search.
 
@@ -354,8 +353,9 @@ Filter brands = engine.CreateInFilter("brand", ["nike", "puma", "adidas"], out _
 // "longitude": 10.75}; mark location.latitude and location.longitude Filterable
 Filter nearby = engine.CreatePositionFilter("location", new GeoPosition(59.91f, 10.75f), 5000, out _)!;
 
-// Dates on a field holding Unix time
-Filter recent = engine.CreateDateRangeFilter("published", DateTime.UtcNow.AddDays(-30), DateTime.UtcNow, out _)!;
+// Dates: store them as a number (Unix time) and filter with a range
+long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+Filter recent = engine.CreateRangeFilter("published", now - 30 * 86400, now, out _)!;
 
 // Combine with & (AND), | (OR), ! (NOT), or Filter.And / Filter.Or over any number
 Filter combined  = categoryFilter & priceFilter;

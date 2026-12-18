@@ -1,6 +1,6 @@
 # skill-indx-search
 
-> Targets Indx 6: IndxSearchLib 6.0 and the Indx server 2.0. Moving from Indx 5? See the [migration guide](references/migration-v5-to-v6.md). Indx 5 is no longer covered by this skill: its documentation is at [v5.docs.indx.co](https://v5.docs.indx.co).
+> Targets Indx 6.1: the Indx NuGet package and the Indx server 2.0. Earlier versions, 6.0 included, have known bugs that will not be fixed, so the skill moves projects to 6.1.
 > AI agents can sometimes produce incorrect code. Always verify generated output against the [official documentation](https://v6.docs.indx.co).
 
 Everything your AI coding agent needs to understand, install, and integrate [Indx Search](https://indx.co) in your project.
@@ -21,12 +21,12 @@ Or browse on [skills.sh](https://skills.sh/indxsearch/skill-indx-search/indx-sea
 - Configure fields (word and pattern matching), queries (match, candidates, ranking), filters, boosts and buries
 - Write working code in C#, Node.js/TypeScript, or plain REST
 - Load data and deploy to production
-- Upgrade a project from Indx 5 to Indx 6
+- Move a project on an earlier version to Indx 6.1
 
 ## Resources
 
 - [indx.co](https://indx.co): Registration and licensing
-- [IndxSearchLib on NuGet](https://www.nuget.org/packages/IndxSearchLib/): C# search engine package
+- [Indx on NuGet](https://www.nuget.org/packages/Indx/): C# search engine package
 - [Indx](https://github.com/indxSearch/Indx): Self-host HTTP API server
 - [API Documentation](https://v6.docs.indx.co): Full C# API reference
 - [@indxsearch/types](https://www.npmjs.com/package/@indxsearch/types): TypeScript type definitions
