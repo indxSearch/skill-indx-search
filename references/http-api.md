@@ -2,7 +2,7 @@
 
 For non-.NET tech stacks, deploy the Indx server and interact via REST. For setup, deployment, and configuration see [cloudapi-setup.md](cloudapi-setup.md).
 
-This page is for the Indx server **2.0** (and its betas from beta 4) (IndxSearchLib 6.0 inside). A server on beta 3 or earlier speaks the v5 shape (`coverageDepth`, `truncationIndex`, enums as numbers): see [migration-v5-to-v6.md](migration-v5-to-v6.md).
+This page is for the Indx server **2.0** (and its betas from beta 4) (the Indx library inside). A server on beta 3 or earlier speaks the v5 shape (`coverageDepth`, `truncationIndex`, enums as numbers): upgrade it to the current release.
 
 **OpenAPI spec**: `https://localhost:5001/swagger/v2.0/swagger.json`
 
@@ -202,8 +202,8 @@ The individual role setters (`PUT fields/searchable` / `fields/filterable` / `fi
 
 Search responses carry an **`Indx-Query-Id`** header (CORS-exposed): an opaque id minted per
 search when statistics are enabled. Hold it briefly on the client and echo it in the
-select/convert events below so they join the search they belong to. Search also accepts an
-optional **`?subject=`** query parameter — see Statistics and Events.
+select/convert events below so they join the search they belong to. The body also takes an
+optional **`subject`** — see Statistics and Events.
 
 ### Dynamic Document Operations
 
@@ -327,9 +327,9 @@ counts on the document — it just finds no search to join. All statistics route
 | GET | `statistics/queries/documents` | `?text&days&limit` | For one query (`text`, lowercased like the query list): every document chosen from its results with `selects`, `positionSum` and the `converts` from the same searches, most chosen first. Tells whether a rarely chosen query found the thing itself or a substitute. From the raw rows, so up to 90 days back. `text` missing → `400`. Read key |
 | GET | `statistics/documents` | `?days&limit` | Top documents: selects and conversions, with a `label` (see below). Read key |
 | GET | `statistics/sources` | `?days=30` | The surfaces searched from in the window, most searched first: `source` and `searches` (counted as the overview counts them; a surface with only browsing is listed with `0`); searches sent without `?source=` are the row with `source: null`. Read key |
-| GET | `statistics/subjects/{subject}` | `?limit=10` | One subject's lifetime top documents — the personalization read. Read key |
+| GET | `statistics/subjects/{subject}` | `?limit=10` | One subject's top documents — the personalization read, counted from the raw events kept (90 days by default). Read key |
 | DELETE | `statistics` | `?source&from&to` | Bare: purge the dataset's statistics. With `source` and/or `from`/`to` (days `yyyy-MM-dd` in the dataset's time zone, inclusive): only those searches with their clicks and conversions, for removing test traffic; the owners' changes stay. Full key + team Admin → `204` |
-| DELETE | `statistics/subjects/{subject}` | — | GDPR erasure of one subject: its edge rows are deleted and its raw rows anonymised, so aggregates stay true (Full key + team Admin) → `204` |
+| DELETE | `/api/teams/{team}/statistics/subjects/{subject}` | — | GDPR erasure of one subject in every dataset of the team (no dataset in the path): its raw events, and those naming its searches by `queryId`, are deleted, not anonymised; days already rolled keep their totals (Full key not limited to datasets + team Admin) → `204` |
 
 **Checking that clicks join their search:** the event posts answer `202` before anything is written and accept an unknown `queryId`, so they cannot say whether a click joined. Read it back instead, a few seconds later: after a counted search and a click carrying its `Indx-Query-Id`, `GET statistics/queries/documents?days=1&text=<query>` lists the clicked document. A click that did not join counts on the document only (`statistics/documents`), not on the query. A `count=false` search and its clicks are left out of the reads, so check with a counted one.
 
@@ -342,7 +342,7 @@ counts on the document — it just finds no search to join. All statistics route
 **One surface:** `overview`, `timeseries`, `queries`, `queries/documents`, `documents` and `filters` take `?source=` and then count only the searches sent with it. A select or conversion counts for the surface of the search its `queryId` names; one without a `queryId` is in the totals only. An unknown source gives zeros, not the totals. Read from the raw rows, so up to 90 days back by default. The console's Statistics tab has a surface selector for the same split.
 
 **`subject`** is one optional opaque string you define: an end-user id, a session id, or a
-customer segment. Send it on search (`?subject=`) and on the events; omitted means anonymous
+customer segment. Send it in the search's body (`subject`, never the address) and on the events; omitted means anonymous
 (never invent a placeholder like "noname" — it would pollute every distinct count). It powers
 the per-subject top-N and is what the GDPR erasure targets.
 

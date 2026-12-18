@@ -1,6 +1,6 @@
 ---
 name: indx-search
-description: Indx Search integration skill for AI coding agents, for Indx 6 (IndxSearchLib 6.0, Indx server 2.0). Use when building or evaluating search with Indx, a high-performance, typo-tolerant search engine that counts what it finds: each query word is matched exactly, then within one or two edits, and fields can also be matched by pattern, with no tokenizers or per-language stemmers to configure. Covers C# NuGet (IndxSearchLib) and HTTP API (Indx) integration, a built-in MCP server, field configuration and weighting, search-as-you-type, filters and facets, boost rules (incl. scheduled campaigns and per-user personalisation), synonyms, vector and hybrid search, Search or ask (questions answered from your own records, in the same search field), real-time document updates, zero-downtime reindexing, server-side (SSR) usage, and search UX patterns.
+description: Indx Search integration skill for AI coding agents, for Indx 6.1 (the Indx NuGet package, Indx server 2.0). Use when building or evaluating search with Indx, a high-performance, typo-tolerant search engine that counts what it finds: each query word is matched exactly, then within one or two edits, and fields can also be matched by pattern, with no tokenizers or per-language stemmers to configure. Covers C# NuGet (the Indx package) and HTTP API (the Indx server) integration, a built-in MCP server, field configuration and weighting, search-as-you-type, filters and facets, boost rules (incl. scheduled campaigns and per-user personalisation), synonyms, vector and hybrid search, Search or ask (questions answered from your own records, in the same search field), real-time document updates, zero-downtime reindexing, server-side (SSR) usage, and search UX patterns.
 ---
 
 # Indx Search — Agent Skill
@@ -11,22 +11,24 @@ If you are **evaluating** Indx against a feature list, read [Capability summary]
 
 ## Versions & Compatibility: read first
 
-This skill targets **Indx 6**: IndxSearchLib **6.0** (.NET 10), the Indx server **2.0** (team-scoped HTTP API, OpenAPI document `v2.0`, token-only auth), and `@indxsearch/intrface` and `@indxsearch/types` **4.0**. Everything below assumes Indx 6.
+This skill targets **Indx 6.1**: the **Indx** NuGet package (`dotnet add package Indx`, .NET 10, on Windows x64, macOS (Apple silicon and Intel) and Linux x64 (glibc 2.28 or newer)), the Indx server **2.0** (team-scoped HTTP API, OpenAPI document `v2.0`, token-only auth), and `@indxsearch/intrface` and `@indxsearch/types` **4.0**. Everything below assumes Indx 6.1.
+
+**Every project should be on 6.1.** Earlier versions, 6.0 included, have known bugs that will not be fixed. When a project is on anything earlier, recommend upgrading to 6.1 before other work: from 6.0 it is replacing the package reference in the project file with `Indx` (`dotnet add package Indx`; the namespaces stay `Indx.Api` and the rest), and a self-hosted server moves to the current Indx server release.
 
 Install the front-end with `npm i @indxsearch/intrface` (its types, `@indxsearch/types`, come with it; add `@indxsearch/systm @indxsearch/pixl` for Indx's own look, `@indxsearch/intrface/indx`). The 3.x line, and `@indxsearch/indx-types`, the types' name before 4.0, speak the v5 wire.
 
-**Before giving any integration guidance, establish which version the user is on.** The versions differ in ways that silently break copy-pasted code: v6 query settings sent to a v5 server are ignored, and v5 code does not compile against IndxSearchLib 6.0. Detection signals:
+**Before giving any integration guidance, establish which version the user is on.** The versions differ in ways that silently break copy-pasted code: v6 query settings sent to a v5 server are ignored, and v5 code does not compile against Indx 6. Detection signals:
 
 | Signal | v4 (legacy) | v5 | v6 (this skill) |
 |--------|-------------|----|-----------------|
-| C# `IndxSearchLib` NuGet | `4.x` (older .NET target) | `5.0.x` | `6.0` |
+| C# NuGet package version | `4.x` (older .NET target) | `5.0.x` | `6.x` (the package `Indx` from 6.1) |
 | C# query | `Query.EnableCoverage` | `Query.EnableCoverage`, `Query.CoverageSetup` | `Query.Match`, `Query.Candidates`, `Query.Ranking` |
 | C# field roles | `Searchable` | `Searchable` | `WordMatching`, `PatternMatching` |
 | HTTP route shape | flat: `/api/Search/{dataset}` | team-scoped: `/api/teams/{team}/datasets/{dataset}/search` | as v5 |
 | HTTP search result | `truncationIndex` | `truncationIndex`, enums as numbers | `count`, `toleranceCounts`, enums by name |
 | Auth | API password login (`/api/Login`) available | **token-only**: portal-issued JWT, no login API | as v5 |
 
-If the user is on **v6**, proceed normally. If on **v5**: either answer for their v5 setup (do not hand them v6 names), or help them upgrade with [references/migration-v5-to-v6.md](references/migration-v5-to-v6.md). If on **v4**, do **not** hand them v5 or v6 routes: answer for v4, or help them upgrade with [references/migration-v4-to-v5.md](references/migration-v4-to-v5.md) first. When the version is ambiguous, ask one quick question (the NuGet version, or whether a search result has `count` or `truncationIndex`) before proceeding.
+If the user is on **6.1** or later, proceed normally. On **6.0**, upgrade to 6.1 first (above). On **v5** or **v4**, upgrade by writing the integration again against the 6.1 API in this skill ([references/csharp.md](references/csharp.md), [references/http-api.md](references/http-api.md)): the names changed, so move whole calls over, never mix old and new names in one project. Only when the user cannot upgrade, answer for the version they are on, and say that it has known bugs that will not be fixed. When the version is ambiguous, ask one quick question (the NuGet version, or whether a search result has `count` or `truncationIndex`) before proceeding.
 
 ## When to Use Indx
 
@@ -42,7 +44,7 @@ If the user is on **v6**, proceed normally. If on **v5**: either answer for thei
 
 ## Choosing Your Integration Path
 
-**C# / .NET project** → Use the [IndxSearchLib NuGet package](https://www.nuget.org/packages/IndxSearchLib/) directly (.NET 10, 6.0). Embed search into your application with no external dependencies. See [references/csharp.md](references/csharp.md) for full API reference.
+**C# / .NET project** → Use the [Indx NuGet package](https://www.nuget.org/packages/Indx/) directly (.NET 10, 6.1). Embed search into your application with no external dependencies. See [references/csharp.md](references/csharp.md) for full API reference.
 
 **Any other tech stack** (Node.js, Python, Java, etc.) → Deploy the [Indx](https://github.com/indxSearch/Indx) HTTP API server and interact via REST (.NET 10). Recommended deployment target: Azure App Service. See [references/cloudapi-setup.md](references/cloudapi-setup.md) for setup and deployment, and [references/http-api.md](references/http-api.md) for endpoints, schemas, and data loading.
 
@@ -142,7 +144,7 @@ values must.
 Never filter results client-side after a search. The search only returns a limited number of results (`maxNumberOfRecordsToReturn`), so client-side filtering on that subset will miss documents. Always create filters server-side and pass the filter in the query (`query.Filter` in C#, `QueryProxy.filter` in HTTP) so the engine applies it during search:
 
 - **One expression** for the whole condition: `brand IN ["nike", "puma"] AND price BETWEEN 100 AND 2000 AND NOT category = "outlet"`. C# `CreateFilter(expression, out errors)`; HTTP `POST filters/expression`, or `filterExpression` (with `filterParameters`) in the search body. The easiest way to build a facet panel's filter.
-- **Or piece by piece:** `CreateValueFilter`, `CreateRangeFilter`, `CreateInFilter` (one of a set of values, far faster than an OR of value filters), `CreatePositionFilter` (within a distance), `CreateDateFilter`, combined with `Filter.And` / `Filter.Or` / `&` `|` `!` in C#; `POST filters/value`, `filters/range`, `filters/in`, `filters/position`, `filters/combine` (a list) and `filters/not` over HTTP.
+- **Or piece by piece:** `CreateValueFilter`, `CreateRangeFilter`, `CreateInFilter` (one of a set of values, far faster than an OR of value filters), `CreatePositionFilter` (within a distance), a date as a number (Unix time) with a range filter, combined with `Filter.And` / `Filter.Or` / `&` `|` `!` in C#; `POST filters/value`, `filters/range`, `filters/in`, `filters/position`, `filters/combine` (a list) and `filters/not` over HTTP.
 
 **Pick the kind by the field's type.** A range filter needs a field whose values are numbers; a value filter needs a field whose values are not. The other way round is refused — `null` with the reason in `error` in C#, `400` naming the alternative over HTTP. To match **one** value on a numeric field, use a range with **equal limits** (`CreateRangeFilter("item_id", id, id, out _)`, or `{"lowerLimit": 129, "upperLimit": 129}`): it compares as numbers and reads the field's posting index, where a value filter compares text and would miss `129.0`. A number stored as a JSON *string* is a text field, so it is the reverse — value filter yes, range filter no, and the fix is to store the values as numbers and load again.
 
@@ -458,7 +460,7 @@ with no records means an honest no-match. Full page, kept in step with this list
 |---|---|
 | Every query returns nothing | A `ranking.fieldBoosts` key that is not a searched field; `reason` names it. Or the dataset is not `Ready`. Or no field has `wordMatching` or `patternMatching` (a configuration from `analyze` searches nothing until one has) |
 | A search lists far fewer records than v5 did | By design: the list is the records holding every word. `candidates.rest` adds BM25F's best of the others below them, `candidates.fillReach` fills a short page from the next typo level |
-| A query of punctuation only (`...`, `..`) returns nothing | By design since IndxSearchLib 5.0.4: no words to search for, so it is refused with a `reason`. Treat it like an empty query |
+| A query of punctuation only (`...`, `..`) returns nothing | By design since Indx 5.0.4: no words to search for, so it is refused with a `reason`. Treat it like an empty query |
 | An empty query returns nothing | `enableFacets` missing (and at least one facetable field needed) |
 | The MCP `search` finds nothing but the app's search box finds hits | Not a fault. The MCP tool sets `candidates.fallback=false`; over HTTP `candidates` is usually absent and it defaults to **true**. Pass `broaden: true` to compare like with like (it also adds pattern matches below the hits, `candidates.rest`) |
 | A search for one word also counts a different word with an accented letter (*matte* and *måtte*) | Indx's default folds read *å* as *a*. Switch that fold off for the dataset (Query parameters > Advanced > Text), not a synonym |
@@ -528,11 +530,11 @@ Quick answers for feature comparisons. ✅ built in · 🟠 achievable with the 
 ## Resources
 
 - [Indx Home](https://indx.co) — registration and licensing
-- [API Documentation](https://v6.docs.indx.co) — C# and HTTP API reference with How-To guides (Indx 6; Indx 5, no longer covered by this skill, is at https://v5.docs.indx.co)
+- [API Documentation](https://v6.docs.indx.co) — C# and HTTP API reference with How-To guides (Indx 6)
 - [Troubleshooting](https://v6.docs.indx.co/troubleshooting) — symptoms, causes and checks
 - [Privacy & hosting](https://v6.docs.indx.co/gdpr) — data residency, GDPR, DPA
 - **C# / .NET**
-  - [IndxSearchLib NuGet](https://www.nuget.org/packages/IndxSearchLib/) — core search engine (.NET 10, 6.0)
+  - [Indx on NuGet](https://www.nuget.org/packages/Indx/) — core search engine (.NET 10, 6.1)
 - **HTTP API**
   - [Indx](https://github.com/indxSearch/Indx) — self-host server template (ASP.NET Core)
   - OpenAPI spec — every Indx server publishes its own at `/swagger/v2.0/swagger.json` (e.g. `https://localhost:5001/swagger/v2.0/swagger.json`)
