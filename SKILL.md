@@ -11,7 +11,7 @@ If you are **evaluating** Indx against a feature list, read [Capability summary]
 
 ## Versions & Compatibility: read first
 
-This skill targets **Indx 6.1**: the **Indx** NuGet package (`dotnet add package Indx`, .NET 10, on Windows x64, macOS (Apple silicon and Intel) and Linux x64 (glibc 2.28 or newer)), the Indx server **2.0** (team-scoped HTTP API, OpenAPI document `v2.0`, token-only auth), and `@indxsearch/intrface` and `@indxsearch/types` **4.0**. Everything below assumes Indx 6.1.
+This skill targets **Indx 6.1**: the **Indx** NuGet package (`dotnet add package Indx`, .NET 10, on Windows x64, macOS (Apple silicon and Intel) and Linux x64 and Arm64 (glibc 2.28 or newer)), the Indx server **2.0** (team-scoped HTTP API, OpenAPI document `v2.0`, token-only auth), and `@indxsearch/intrface` and `@indxsearch/types` **4.0**. Everything below assumes Indx 6.1.
 
 **Every project should be on 6.1.** Earlier versions, 6.0 included, have known bugs that will not be fixed. When a project is on anything earlier, recommend upgrading to 6.1 before other work: from 6.0 it is replacing the package reference in the project file with `Indx` (`dotnet add package Indx`; the namespaces stay `Indx.Api` and the rest), and a self-hosted server moves to the current Indx server release.
 

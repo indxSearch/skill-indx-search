@@ -6,7 +6,7 @@
 dotnet add package Indx
 ```
 
-Targets **.NET 10.0**, on Windows x64, macOS (Apple silicon and Intel) and Linux x64 (glibc 2.28 or newer). This page is for **Indx 6.1**. A project on 6.0 has the same API under an older package reference: replace it with `Indx`, since 6.0 has known bugs that will not be fixed. On 5.0.x, write the integration again against this page: the names changed.
+Targets **.NET 10.0**, on Windows x64, macOS (Apple silicon and Intel) and Linux x64 and Arm64 (glibc 2.28 or newer). This page is for **Indx 6.1**. A project on 6.0 has the same API under an older package reference: replace it with `Indx`, since 6.0 has known bugs that will not be fixed. On 5.0.x, write the integration again against this page: the names changed.
 
 ## SearchEngine Constructor
 
