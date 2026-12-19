@@ -1,6 +1,6 @@
 # skill-indx-search
 
-> Targets Indx 6.1: the Indx NuGet package and the Indx server 2.0. Earlier versions, 6.0 included, have known bugs that will not be fixed, so the skill moves projects to 6.1.
+> Targets Indx 6.1: the Indx NuGet package and the Indx server 2.1. Earlier versions, 6.0 included, have known bugs that will not be fixed, so the skill moves projects to 6.1.
 > AI agents can sometimes produce incorrect code. Always verify generated output against the [official documentation](https://v6.docs.indx.co).
 
 Everything your AI coding agent needs to understand, install, and integrate [Indx Search](https://indx.co) in your project.
