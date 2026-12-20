@@ -13,8 +13,6 @@ npx skills add indxSearch/skill-indx-search
 
 Or clone it and put the folder where your agent reads its skills.
 
-Or browse on [skills.sh](https://skills.sh/indxsearch/skill-indx-search/indx-search).
-
 ## What your agent learns
 
 - Choose between the C# NuGet library and the HTTP API
