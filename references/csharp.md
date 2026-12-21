@@ -286,7 +286,7 @@ if (result.Facets != null)
 ```
 
 Result properties:
-- `Records` — `ScoreEntry16[]` with `Key` (string, the key as text), `DocumentKey` (long, the number it is held under), `Score` (ushort, 0–65535) and, since 6.0.0-rc2, `Source` (`RecordSource`: `Counted`, `Fill`, `MostWords`, `Rest`), in rung order (exact before one edit before two), reranked inside each rung.
+- `Records` — `ScoreEntry16[]` with `Key` (string, the key as text), `DocumentKey` (long, the number it is held under), `Score` (ushort, 0–65535) and `Source` (`RecordSource`: `Counted`, `Fill`, `MostWords`, `Rest`), in rung order (exact before one edit before two), reranked inside each rung.
 - `Facets` — `Dictionary<string, KeyValuePair<string, int>[]>` (field → value/count pairs), counted
   over every record the search counted, not only those returned. A value is counted
   case-insensitively, as a value filter compares, and shown as first written, so a corpus that spells
@@ -308,7 +308,7 @@ Result properties:
 - `MatchReport` — with `Query.EnableMatchReport`: for each returned record how each query word was
   met (`Whole`, `Prefix`, `Suffix`, `Joined`, `RunTogether`, `OneEdit`, `TwoEdits`, `ThreeEdits`,
   `Synonym`, `NotFound`), in which field it counted, and in `Fields` every field that met it; for
-  `Synonym`, since 6.0.0-rc2, `Synonym` is the one the record holds (null, as the field, in rc1)
+  `Synonym`, `Synonym` is the one the record holds
 - `Reason` — set when the search was refused (a bad request, a disposed engine), null on a normal
   search including one that matched nothing
 - `DidTimeOut` — `true` when the search could not be **served**, rather than served and found nothing.
