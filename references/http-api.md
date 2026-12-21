@@ -453,8 +453,7 @@ The v5 members (`enableCoverage`, `coverageDepth`, `coverageSetup`, `enableBoost
   apply either way. Any key may send them; a dataset cannot set them as its default (400).
 - `enableMatchReport` — the result's `matchReport` says for each returned record how each query
   word was met (`Whole`, `Prefix`, `Suffix`, `Joined`, `RunTogether`, `OneEdit`, `TwoEdits`,
-  `ThreeEdits`, `Synonym`, `NotFound`) and in which field; for `Synonym` also which one (`synonym`,
-  null with the field on 2.0.0-beta.6). Costs in proportion to the records returned.
+  `ThreeEdits`, `Synonym`, `NotFound`) and in which field; for `Synonym` also which one (`synonym`). Costs in proportion to the records returned.
 - `measureFit` — the result also says how well its first records explain the text
   (`explainedShare`, `unexplainedShare` and the words on either side), for telling a search from a
   question while a visitor types.
@@ -540,7 +539,7 @@ apply from the next search, no reindex. A search's own values are refused in a `
 }
 ```
 
-- `records` — `[{ key, documentKey, score, source }]`. `key` is the record's key as text, the one `documents/lookup` and the events take; `documentKey` the number it is held under. `source` says why a record is there: `Counted` (one of `count`), `Fill`, `MostWords` or `Rest`; a filling record can stand above a counted one with `ranking.heaviestFieldFirst`, so do not take the first `count` for the counted ones (after 2.0.0-beta.6). Score is 0–65535 (ushort), in rung order (exact before one edit before two), reranked inside each rung.
+- `records` — `[{ key, documentKey, score, source }]`. `key` is the record's key as text, the one `documents/lookup` and the events take; `documentKey` the number it is held under. `source` says why a record is there: `Counted` (one of `count`), `Fill`, `MostWords` or `Rest`; a filling record can stand above a counted one with `ranking.heaviestFieldFirst`, so do not take the first `count` for the counted ones. Score is 0–65535 (ushort), in rung order (exact before one edit before two), reranked inside each rung.
 - `facets` — only populated when `enableFacets: true`; counted over every counted record, case folded.
 - `reason` — set when the engine **refused** the query instead of finding nothing: empty `text`
   without `enableFacets`, text over the 300-character limit, a dataset that is not ready. Records are
